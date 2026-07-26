@@ -9,10 +9,7 @@ export async function registerUser({ name, email, password, role }) {
   const user = await User.create({ name, email, password, role });
   const token = signToken({ id: user._id, role: user.role });
 
-  const userObj = user.toObject();
-  delete userObj.password;
-
-  return { user: userObj, token };
+  return { user, token };
 }
 
 export async function loginUser({ email, password }) {
@@ -23,9 +20,7 @@ export async function loginUser({ email, password }) {
   if (!valid) throw new ApiError(401, 'Invalid credentials');
 
   const token = signToken({ id: user._id, role: user.role });
+  user.password = undefined;
 
-  const userObj = user.toObject();
-  delete userObj.password;
-
-  return { user: userObj, token };
+  return { user, token };
 }

@@ -1,10 +1,63 @@
 import React from 'react';
+import {
+  Chart as ChartJS,
+  CategoryScale,
+  LinearScale,
+  BarElement,
+  ArcElement,
+  Tooltip,
+  Legend,
+} from "chart.js";
+
+import { Bar, Pie } from "react-chartjs-2";
 import { StatCard, PanelCard } from '../components/Cards';
 import { DataTable } from '../components/Tables';
 import { useApiData } from "../hooks/useApiData";
 
+ChartJS.register(
+  CategoryScale,
+  LinearScale,
+  BarElement,
+  ArcElement,
+  Tooltip,
+  Legend
+);
+
 export default function Dashboard() {
   const { data, loading, error } = useApiData("/dashboard");
+  const appointmentChartData = {
+  labels: (data?.appointmentStatus || []).map((item) => item._id),
+  datasets: [
+    {
+      label: "Appointments",
+      data: (data?.appointmentStatus || []).map(
+        (item) => item.count
+      ),
+      backgroundColor: [
+        "#3b82f6",
+        "#22c55e",
+        "#f59e0b",
+        "#ef4444",
+      ],
+    },
+  ],
+};
+
+const billChartData = {
+  labels: (data?.billStatus || []).map((item) => item._id),
+  datasets: [
+    {
+      data: (data?.billStatus || []).map(
+        (item) => item.count
+      ),
+      backgroundColor: [
+        "#22c55e",
+        "#f59e0b",
+        "#ef4444",
+      ],
+    },
+  ],
+};
   return (
     <div className="space-y-6">
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
@@ -34,6 +87,26 @@ export default function Dashboard() {
   value={loading ? "..." : data?.totalBills || 0}
   detail="Total Bills"
   tone="rose"
+/>
+<StatCard
+  title="Revenue"
+  value={loading ? "..." : `₹${data?.totalRevenue || 0}`}
+  detail="Total Revenue"
+  tone="green"
+/>
+
+<StatCard
+  title="Medicines"
+  value={loading ? "..." : data?.totalMedicines || 0}
+  detail="Available Medicines"
+  tone="blue"
+/>
+
+<StatCard
+  title="Lab Tests"
+  value={loading ? "..." : data?.totalLaboratoryTests || 0}
+  detail="Laboratory Tests"
+  tone="amber"
 />
       </div>
 
@@ -70,7 +143,17 @@ export default function Dashboard() {
 </ul>
         </PanelCard>
       </div>
+<div className="grid gap-6 md:grid-cols-2">
 
+  <PanelCard title="Appointment Status">
+    <Bar data={appointmentChartData} />
+  </PanelCard>
+
+  <PanelCard title="Bill Payment Status">
+    <Pie data={billChartData} />
+  </PanelCard>
+
+</div>
       <PanelCard title="Recent Appointments">
      <DataTable
   headers={["Patient", "Doctor", "Time", "Status"]}

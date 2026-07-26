@@ -11,15 +11,12 @@ export default function Appointments() {
   const [refresh, setRefresh] = useState(false);
 const [isOpen, setIsOpen] = useState(false);
 const [selectedAppointment, setSelectedAppointment] = useState(null);
+const [search, setSearch] = useState("");
+
   const { data, loading, error } = useApiData("/appointments", {
   refreshKey: refresh,
 });
-console.log("Appointments:", data);
-console.log("Loading:", loading);
-console.log("Error:", error);
 
-console.log("Appointments Data:", data);
-console.log(data);
 
   return (
     <div className="space-y-6">
@@ -33,6 +30,15 @@ console.log(data);
 </PrimaryButton>
       </div>
       <PanelCard title="Today’s Schedule">
+        <div className="mb-4">
+  <input
+    type="text"
+    placeholder="Search by Patient, Doctor or Appointment ID..."
+    value={search}
+    onChange={(e) => setSearch(e.target.value)}
+    className="w-full rounded-lg border border-slate-600 bg-slate-800 p-3 text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+  />
+</div>
         {loading ? <Loader /> : error ? <p className="text-sm text-rose-600">{error}</p> : 
 <DataTable
 headers={[
@@ -46,8 +52,18 @@ headers={[
   "Status",
   "Actions",
 ]}
-rows={(data || []).map((appointment) => [
-  appointment.appointmentId,
+rows={(data || [])
+  .filter((appointment) => {
+    const value = search.toLowerCase();
+
+    return (
+      appointment.appointmentId?.toLowerCase().includes(value) ||
+      appointment.patient?.fullName?.toLowerCase().includes(value) ||
+      appointment.doctor?.fullName?.toLowerCase().includes(value)
+    );
+  })
+  .map((appointment) => [
+      appointment.appointmentId,
   appointment.patient?.fullName,
   appointment.doctor?.fullName,
   appointment.department,
@@ -82,7 +98,6 @@ try {
   console.log("Delete Error:", err.response?.data);
   alert(err.response?.data?.message || "Delete failed");
 }
-        setRefresh(!refresh);
       }}
     >
       Delete
@@ -92,6 +107,7 @@ try {
 />
 }
       </PanelCard>
+      
       <AddAppointmentModal
   isOpen={isOpen}
   appointment={selectedAppointment}
@@ -105,6 +121,7 @@ try {
     setSelectedAppointment(null);
   }}
 />
+
     </div>
   );
 }

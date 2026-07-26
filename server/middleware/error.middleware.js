@@ -13,11 +13,11 @@ export const errorHandler = (err, req, res, next) => {
     error = new ApiError(statusCode, message);
   }
 
-  const response = {
+  const payload = {
     success: false,
     message: error.message,
     ...(process.env.NODE_ENV === 'development' && { stack: error.stack })
   };
 
-  res.status(error.statusCode).json(response);
+  res.status(error.statusCode).json(payload);
 };

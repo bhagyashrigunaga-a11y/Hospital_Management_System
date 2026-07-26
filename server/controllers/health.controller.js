@@ -7,5 +7,9 @@ export const healthCheck = (req, res) => {
     timestamp: new Date().toISOString()
   }, 'Service is healthy');
 
-  res.status(response.statusCode).json(response);
+  res.status(response.statusCode).json({
+    success: response.success,
+    message: response.message,
+    data: response.data
+  });
 };

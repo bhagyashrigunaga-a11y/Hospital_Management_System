@@ -11,6 +11,7 @@ export default function Doctors() {
   const [isOpen, setIsOpen] = useState(false);
   const [refresh, setRefresh] = useState(false);
   const [selectedDoctor, setSelectedDoctor] = useState(null);
+  const [search, setSearch] = useState("");
 
   const { data, loading, error } = useApiData("/doctors", {
     refreshKey: refresh,
@@ -54,6 +55,15 @@ export default function Doctors() {
 
       <PanelCard title="Clinical Team">
 
+<div className="mb-4">
+  <input
+    type="text"
+    placeholder="Search doctor by name..."
+    value={search}
+    onChange={(e) => setSearch(e.target.value)}
+className="w-full rounded-lg border border-slate-600 bg-slate-800 p-3 text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+  />
+</div>
         {loading ? (
           <Loader />
         ) : error ? (
@@ -67,8 +77,14 @@ export default function Doctors() {
               "Status",
               "Actions",
             ]}
-            rows={(data || []).map((doctor) => [
-              doctor.fullName,
+rows={(data || [])
+  .filter((doctor) =>
+    doctor.fullName
+      ?.toLowerCase()
+      .includes(search.toLowerCase())
+  )
+  .map((doctor) => [
+                  doctor.fullName,
               doctor.department,
               doctor.specialization,
               doctor.status,

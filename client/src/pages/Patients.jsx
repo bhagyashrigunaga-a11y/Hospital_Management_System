@@ -11,6 +11,7 @@ export default function Patients() {
   const [refresh, setRefresh] = useState(false);
 const [isOpen, setIsOpen] = useState(false);
 const [selectedPatient, setSelectedPatient] = useState(null);
+const [search, setSearch] = useState("");
   const { data, loading, error } = useApiData("/patients", {
     refreshKey: refresh,
   });
@@ -49,7 +50,15 @@ async function deletePatient(id) {
       </div>
 
       <PanelCard title="Patient Directory">
-
+<div className="mb-4">
+  <input
+    type="text"
+    placeholder="Search patient by name..."
+    value={search}
+    onChange={(e) => setSearch(e.target.value)}
+    className="w-full rounded-lg border border-slate-600 bg-slate-800 p-3 text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+  />
+</div>
         {loading ? (
           <Loader />
         ) : error ? (
@@ -65,7 +74,13 @@ async function deletePatient(id) {
   "Status",
   "Actions",
 ]}
-           rows={(data || []).map((patient) => [
+          rows={(data || [])
+  .filter((patient) =>
+    patient.fullName
+      ?.toLowerCase()
+      .includes(search.toLowerCase())
+  )
+  .map((patient) => [
   patient.patientId,
   patient.fullName,
   patient.age,

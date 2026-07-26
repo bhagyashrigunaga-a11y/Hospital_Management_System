@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import api from "../services/api";
 import { PrimaryButton, SecondaryButton } from "./Buttons";
+import { toast } from "react-toastify";
 
 const initialForm = {
   fullName: "",
@@ -75,10 +76,10 @@ export default function AddDoctorModal({
 
 if (doctor) {
   await api.put(`/doctors/${doctor._id}`, doctorData);
-  alert("Doctor updated successfully");
+  toast.success("Doctor updated successfully");
 } else {
   await api.post("/doctors", doctorData);
-  alert("Doctor added successfully");
+toast.success("Doctor added successfully");
 }
 
       setForm(initialForm);
@@ -89,10 +90,10 @@ if (doctor) {
 
       onClose();
     } catch (err) {
-      setError(
-        err.response?.data?.message ||
-          "Unable to create doctor"
-      );
+     toast.error(
+  err.response?.data?.message ||
+  "Unable to create doctor"
+);
     } finally {
       setLoading(false);
     }

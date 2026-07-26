@@ -62,19 +62,41 @@ async function validateReferences(patientId, doctorId, appointmentId) {
 export async function getLaboratoryTests(query = {}, user = null) {
   const filter = buildLaboratoryFilter(query);
 
-  if (user?.role === 'Patient') {
+  console.log("========= LAB API =========");
+  console.log("Logged User:", user);
+  console.log("Filter:", filter);
+
+  if (user?.role === "Patient") {
     const patient = await resolveVisiblePatient(user);
+
     if (!patient) {
       return [];
     }
+
     filter.patient = patient._id;
   }
 
-  return LaboratoryTest.find(filter)
-    .populate('patient', 'patientId fullName email')
-    .populate('doctor', 'fullName email department')
-    .populate('appointment', 'appointmentId appointmentDate appointmentTime status')
+  // if (user?.role === "Doctor") {
+  //   const doctor = await Doctor.findOne({ email: user.email });
+
+  
+  //   if (doctor) {
+  //     filter.doctor = doctor._id;
+  //   }
+  // }
+
+  const tests = await LaboratoryTest.find(filter)
+    .populate("patient", "patientId fullName email")
+    .populate("doctor", "fullName email department")
+    .populate(
+      "appointment",
+      "appointmentId appointmentDate appointmentTime status"
+    )
     .sort({ requestedDate: -1 });
+
+  console.log("Laboratory Tests Found:", tests);
+
+  return tests;
 }
 
 export async function getLaboratoryTestById(id, user = null) {
@@ -110,6 +132,9 @@ export async function createLaboratoryTest(data, user) {
   }
 
   const normalizedData = { ...data };
+  console.log("======= CREATE LAB =======");
+console.log("User:", user);
+console.log("Request Body:", normalizedData);
 
   if (!normalizedData.patient || !mongoose.Types.ObjectId.isValid(normalizedData.patient)) {
     throw new ApiError(400, 'Valid patient id is required');
@@ -125,7 +150,11 @@ export async function createLaboratoryTest(data, user) {
 
   await validateReferences(normalizedData.patient, normalizedData.doctor, normalizedData.appointment);
 
-  return LaboratoryTest.create(normalizedData);
+const laboratoryTest = await LaboratoryTest.create(normalizedData);
+
+console.log("Laboratory Test Created:", laboratoryTest);
+
+return laboratoryTest;
 }
 
 export async function updateLaboratoryTest(id, data, user) {
@@ -143,6 +172,9 @@ export async function updateLaboratoryTest(id, data, user) {
   }
 
   const normalizedData = { ...data };
+console.log("======= UPDATE LAB =======");
+console.log("ID:", id);
+console.log("Data:", normalizedData);
 
   if (normalizedData.patient && !mongoose.Types.ObjectId.isValid(normalizedData.patient)) {
     throw new ApiError(400, 'Valid patient id is required');
@@ -189,6 +221,7 @@ export async function deleteLaboratoryTest(id, user) {
   }
 
   const test = await LaboratoryTest.findByIdAndDelete(id);
+  console.log("Deleted Laboratory Test:", test);
   if (!test) {
     throw new ApiError(404, 'Laboratory test not found');
   }

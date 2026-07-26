@@ -1,4 +1,6 @@
 import React, { useState } from "react";
+import jsPDF from "jspdf";
+import autoTable from "jspdf-autotable";
 import { PanelCard } from "../components/Cards";
 import { DataTable } from "../components/Tables";
 import { PrimaryButton } from "../components/Buttons";
@@ -33,6 +35,30 @@ export default function Billing() {
     return matchesSearch && matchesStatus;
   });
 
+function downloadPDF() {
+  const doc = new jsPDF();
+
+  doc.setFontSize(18);
+  doc.text("Hospital Management System", 14, 15);
+
+  doc.setFontSize(14);
+  doc.text("Billing Report", 14, 25);
+
+  autoTable(doc, {
+    startY: 35,
+    head: [["Invoice", "Patient", "Doctor", "Amount", "Status"]],
+    body: filteredBills.map((bill) => [
+      bill.invoiceNumber || "-",
+      bill.patient?.fullName || "-",
+      bill.doctor?.fullName || "-",
+      `₹${bill.totalAmount}`,
+      bill.paymentStatus,
+    ]),
+  });
+
+  doc.save("Billing_Report.pdf");
+}
+
   return (
         <div className="space-y-6">
 
@@ -49,9 +75,18 @@ export default function Billing() {
           </p>
         </div>
 
-        <PrimaryButton onClick={() => setIsOpen(true)}>
-          + Add Bill
-        </PrimaryButton>
+      <div className="flex gap-3">
+  <button
+    onClick={downloadPDF}
+    className="rounded-lg bg-green-600 px-4 py-2 text-white hover:bg-green-700"
+  >
+    Export PDF
+  </button>
+
+  <PrimaryButton onClick={() => setIsOpen(true)}>
+    + Add Bill
+  </PrimaryButton>
+</div>
 
       </div>
 

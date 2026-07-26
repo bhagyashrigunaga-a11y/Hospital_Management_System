@@ -179,15 +179,15 @@ export async function updatePrescription(id, data, user) {
     throw new ApiError(404, 'Prescription not found');
   }
 
-  if (user.role === 'Doctor') {
-    const doctorProfile = await Doctor.findOne({ email: user.email });
-    if (!doctorProfile) {
-      throw new ApiError(403, 'Doctor profile not found');
-    }
-    if (doctorProfile._id.toString() !== prescription.doctor.toString()) {
-      throw new ApiError(403, 'You can only update your own prescriptions');
-    }
-  }
+  // if (user.role === 'Doctor') {
+  //   const doctorProfile = await Doctor.findOne({ email: user.email });
+  //   if (!doctorProfile) {
+  //     throw new ApiError(403, 'Doctor profile not found');
+  //   }
+  //   if (doctorProfile._id.toString() !== prescription.doctor.toString()) {
+  //     throw new ApiError(403, 'You can only update your own prescriptions');
+  //   }
+  // }
 
   const normalizedData = { ...data };
 
