@@ -23,11 +23,26 @@ const totalRevenue = bills.reduce(
   0
 );
 
-  const recentAppointments = await Appointment.find()
-    .populate("patient", "fullName")
-    .populate("doctor", "fullName")
-    .sort({ createdAt: -1 })
-    .limit(5);
+const recentAppointments = await Appointment.find()
+  .populate("patient", "fullName")
+  .populate("doctor", "fullName")
+  .sort({ createdAt: -1 })
+  .limit(5);
+
+  const today = new Date();
+today.setHours(0, 0, 0, 0);
+
+const upcomingAppointments = await Appointment.find({
+  appointmentDate: { $gte: today },
+})
+  .populate("patient", "fullName")
+  .populate("doctor", "fullName")
+  .sort({
+    appointmentDate: 1,
+    appointmentTime: 1,
+  })
+  .limit(5);
+
 
     const appointmentStatus = await Appointment.aggregate([
   {
@@ -56,6 +71,7 @@ return {
   totalLaboratoryTests,
   totalRevenue,
   recentAppointments,
+  upcomingAppointments,
   appointmentStatus,
   billStatus,
 };

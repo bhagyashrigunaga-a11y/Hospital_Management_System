@@ -12,6 +12,8 @@ export default function Doctors() {
   const [refresh, setRefresh] = useState(false);
   const [selectedDoctor, setSelectedDoctor] = useState(null);
   const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("All");
+  const [departmentFilter, setDepartmentFilter] = useState("All");
 
   const { data, loading, error } = useApiData("/doctors", {
     refreshKey: refresh,
@@ -64,6 +66,45 @@ export default function Doctors() {
 className="w-full rounded-lg border border-slate-600 bg-slate-800 p-3 text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
   />
 </div>
+<div className="mb-4 flex items-center justify-between text-sm text-slate-400">
+  <span>Total Doctors: {data?.length || 0}</span>
+
+  <span>
+    Active: {data?.filter((doctor) => doctor.status === "Active").length || 0}
+    {" | "}
+    Inactive: {data?.filter((doctor) => doctor.status === "Inactive").length || 0}
+  </span>
+</div>
+<div className="mb-4">
+  
+</div>
+<div className="mb-4 flex gap-3">
+  <select
+    value={statusFilter}
+    onChange={(e) => setStatusFilter(e.target.value)}
+    className="rounded-lg border border-slate-600 bg-slate-800 px-3 py-2 text-white"
+  >
+    <option value="All">All Status</option>
+    <option value="Active">Active</option>
+    <option value="Inactive">Inactive</option>
+  </select>
+
+  <select
+    value={departmentFilter}
+    onChange={(e) => setDepartmentFilter(e.target.value)}
+    className="rounded-lg border border-slate-600 bg-slate-800 px-3 py-2 text-white"
+  >
+    <option value="All">All Departments</option>
+
+    {[...new Set((data || []).map((doctor) => doctor.department))].map(
+      (department) => (
+        <option key={department} value={department}>
+          {department}
+        </option>
+      )
+    )}
+  </select>
+</div>
         {loading ? (
           <Loader />
         ) : error ? (
@@ -78,11 +119,27 @@ className="w-full rounded-lg border border-slate-600 bg-slate-800 p-3 text-white
               "Actions",
             ]}
 rows={(data || [])
-  .filter((doctor) =>
+ .filter((doctor) => {
+  const matchesSearch =
     doctor.fullName
       ?.toLowerCase()
-      .includes(search.toLowerCase())
-  )
+      .includes(search.toLowerCase());
+
+  const matchesStatus =
+    statusFilter === "All" ||
+    doctor.status === statusFilter;
+
+  const matchesDepartment =
+    departmentFilter === "All" ||
+    doctor.department === departmentFilter;
+
+  return (
+    matchesSearch &&
+    matchesStatus &&
+    matchesDepartment
+  );
+})
+.sort((a, b) => b.fullName.localeCompare(a.fullName))
   .map((doctor) => [
                   doctor.fullName,
               doctor.department,

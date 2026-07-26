@@ -113,24 +113,36 @@ const billChartData = {
       <div className="grid gap-6 xl:grid-cols-[1.2fr_0.8fr]">
         <PanelCard title="Care Operations Snapshot" action={<span className="text-sm text-slate-500">Live preview</span>}>
           <div className="grid gap-4 md:grid-cols-3">
+           <div className="rounded-2xl bg-slate-50 p-4 dark:bg-slate-800">
+  <p className="text-sm text-slate-500 dark:text-slate-400">
+    Pending Appointments
+  </p>
+  <p className="mt-2 text-2xl font-semibold">
+    {data?.appointmentStatus?.find(a => a._id === "Pending")?.count || 0}
+  </p>
+</div>
             <div className="rounded-2xl bg-slate-50 p-4 dark:bg-slate-800">
-              <p className="text-sm text-slate-500 dark:text-slate-400">Emergency</p>
-              <p className="mt-2 text-2xl font-semibold">4</p>
-            </div>
+  <p className="text-sm text-slate-500 dark:text-slate-400">
+    Completed Appointments
+  </p>
+  <p className="mt-2 text-2xl font-semibold">
+    {data?.appointmentStatus?.find(a => a._id === "Completed")?.count || 0}
+  </p>
+</div>
             <div className="rounded-2xl bg-slate-50 p-4 dark:bg-slate-800">
-              <p className="text-sm text-slate-500 dark:text-slate-400">ICU</p>
-              <p className="mt-2 text-2xl font-semibold">6</p>
-            </div>
-            <div className="rounded-2xl bg-slate-50 p-4 dark:bg-slate-800">
-              <p className="text-sm text-slate-500 dark:text-slate-400">Discharges</p>
-              <p className="mt-2 text-2xl font-semibold">9</p>
-            </div>
+  <p className="text-sm text-slate-500 dark:text-slate-400">
+    Paid Bills
+  </p>
+  <p className="mt-2 text-2xl font-semibold">
+    {data?.billStatus?.find(b => b._id === "Paid")?.count || 0}
+  </p>
+</div>
           </div>
         </PanelCard>
 
         <PanelCard title="Upcoming Schedule" action={<span className="text-sm text-blue-600">Today</span>}>
           <ul className="space-y-3 text-sm text-slate-300">
-  {(data?.recentAppointments || []).map((appointment) => (
+  {(data?.upcomingAppointments || []).map((appointment) => (
     <li
       key={appointment._id}
       className="rounded-xl border border-slate-700 p-3"
@@ -157,8 +169,8 @@ const billChartData = {
       <PanelCard title="Recent Appointments">
      <DataTable
   headers={["Patient", "Doctor", "Time", "Status"]}
-  rows={(data?.recentAppointments || []).map((appointment) => [
-    appointment.patient?.fullName || "-",
+rows={(data?.recentAppointments || []).map((appointment) => [
+      appointment.patient?.fullName || "-",
     appointment.doctor?.fullName || "-",
     appointment.appointmentTime,
     appointment.status,

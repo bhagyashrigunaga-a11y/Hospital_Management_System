@@ -22,12 +22,12 @@ export default function Navbar() {
           >
             {theme === 'light' ? '🌙 Dark' : '☀️ Light'}
           </button>
-          <Link
-            to="/profile"
-            className="rounded-full border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
-          >
-            Profile
-          </Link>
+         <Link
+  to="/profile"
+  className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-600 text-white font-bold text-lg hover:bg-blue-700"
+>
+  {user?.name?.charAt(0).toUpperCase()}
+</Link>
           <button
             onClick={() => {
               logout();

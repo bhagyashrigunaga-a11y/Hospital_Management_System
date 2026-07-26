@@ -8,7 +8,7 @@ import { useApiData } from "../hooks/useApiData";
 import Loader from "../components/Loader";
 import AddBillModal from "../components/AddBillModal";
 import api from "../services/api";
-
+import { toast } from "react-toastify";
 export default function Billing() {
   const [refresh, setRefresh] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
@@ -41,10 +41,18 @@ function downloadPDF() {
   doc.setFontSize(18);
   doc.text("Hospital Management System", 14, 15);
 
-  doc.setFontSize(14);
-  doc.text("Billing Report", 14, 25);
+doc.setFontSize(14);
+doc.text("Billing Report", 14, 25);
 
-  autoTable(doc, {
+doc.setFontSize(10);
+doc.text(
+  `Generated: ${new Date().toLocaleString()}`,
+  14,
+  32
+);
+
+autoTable(doc, {
+  startY: 40,
     startY: 35,
     head: [["Invoice", "Patient", "Doctor", "Amount", "Status"]],
     body: filteredBills.map((bill) => [
@@ -55,6 +63,17 @@ function downloadPDF() {
       bill.paymentStatus,
     ]),
   });
+
+const totalRevenue = filteredBills.reduce(
+  (sum, bill) => sum + Number(bill.totalAmount || 0),
+  0
+);
+
+doc.text(
+  `Total Revenue: ₹${totalRevenue.toFixed(2)}`,
+  14,
+  doc.lastAutoTable.finalY + 10
+);
 
   doc.save("Billing_Report.pdf");
 }
@@ -205,13 +224,13 @@ function downloadPDF() {
 
                     try {
                       await api.delete(`/bills/${bill._id}`);
-
+toast.success("Bill deleted successfully");
                       setRefresh(!refresh);
                     } catch (err) {
-                      alert(
-                        err.response?.data?.message ||
-                          "Unable to delete bill"
-                      );
+                      toast.error(
+  err.response?.data?.message ||
+  "Unable to delete bill"
+);
                     }
                   }}
                 >

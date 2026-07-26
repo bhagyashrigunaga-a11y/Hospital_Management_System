@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import api from "../services/api";
 import { PrimaryButton, SecondaryButton } from "./Buttons";
+import { toast } from "react-toastify";
 
 const initialForm = {
   itemName: "",
@@ -54,10 +55,10 @@ export default function AddInventoryModal({
 
       if (inventory) {
         await api.put(`/inventory/${inventory._id}`, form);
-        alert("Inventory updated successfully");
+        toast.success("Inventory updated successfully");
       } else {
         await api.post("/inventory", form);
-        alert("Inventory created successfully");
+        toast.success("Inventory created successfully");
       }
 
       setForm(initialForm);
@@ -68,10 +69,10 @@ export default function AddInventoryModal({
 
       onClose();
     } catch (err) {
-      alert(
-        err.response?.data?.message ||
-        "Unable to save inventory"
-      );
+     toast.error(
+  err.response?.data?.message ||
+  "Unable to save inventory"
+);
     } finally {
       setLoading(false);
     }

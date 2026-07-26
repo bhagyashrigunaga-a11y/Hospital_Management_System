@@ -5,6 +5,7 @@ import SectionCard from '../components/dashboard/SectionCard';
 import SkeletonBlock from '../components/dashboard/SkeletonBlock';
 import StatusBadge from '../components/dashboard/StatusBadge';
 import { useApiData } from '../hooks/useApiData';
+import { useAuth } from "../context/AuthContext";
 
 const mockAppointments = [
   { id: 1, patient: 'Ava Thompson', time: '09:30', status: 'Confirmed', type: 'Checkup' },
@@ -19,21 +20,31 @@ const mockPatients = [
 ];
 
 export default function DoctorPortal() {
+  const { user } = useAuth();
   const { data: appointments = [], loading: appointmentsLoading, error: appointmentsError } = useApiData('/appointments');
   const { data: patients = [], loading: patientsLoading, error: patientsError } = useApiData('/patients');
   const { data: prescriptions = [], loading: prescriptionsLoading, error: prescriptionsError } = useApiData('/prescriptions');
   const { data: bills = [], loading: billsLoading, error: billsError } = useApiData('/bills');
   const { data: labs = [], loading: labsLoading, error: labsError } = useApiData('/laboratory');
+  const { data: doctors = [] } = useApiData('/doctors');
 
-  const todayAppointments = useMemo(() => {
-    const source = appointments.length ? appointments : mockAppointments;
-    return source.slice(0, 3);
-  }, [appointments]);
+const todayAppointments = useMemo(() => {
+  const today = new Date().toLocaleDateString();
 
-  const upcomingAppointments = useMemo(() => {
-    const source = appointments.length ? appointments : mockAppointments;
-    return source.slice(0, 4);
-  }, [appointments]);
+  return appointments.filter((item) => {
+    return (
+      new Date(item.appointmentDate).toLocaleDateString() === today
+    );
+  });
+}, [appointments]);
+
+const upcomingAppointments = useMemo(() => {
+  const today = new Date();
+
+  return appointments.filter((item) => {
+    return new Date(item.appointmentDate) > today;
+  });
+}, [appointments]);
 
   const patientList = useMemo(() => (patients.length ? patients : mockPatients).slice(0, 4), [patients]);
 
@@ -44,16 +55,19 @@ export default function DoctorPortal() {
           <p className="text-sm font-semibold uppercase tracking-[0.3em] text-blue-600">Doctor Portal</p>
           <h2 className="text-3xl font-semibold">Doctor Dashboard</h2>
         </div>
-        <Link to="/profile" className="rounded-2xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
-          Manage Profile
-        </Link>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <MetricCard title="Today’s Appointments" value={todayAppointments.length} change="Prepared for review" icon="🗓️" tone="blue" />
         <MetricCard title="Upcoming Visits" value={upcomingAppointments.length} change="Next in queue" icon="⏰" tone="green" />
-        <MetricCard title="Active Patients" value={patientList.length} change="Tracked this week" icon="🧑‍⚕️" tone="amber" />
-        <MetricCard title="Pending Reports" value={labs.length || 3} change="Lab updates waiting" icon="🧪" tone="purple" />
+        <MetricCard title="Active Patients" value={patients.filter(patient => patient.status === "Active").length} change="Tracked this week" icon="🧑‍⚕️" tone="amber" />
+        <MetricCard title="Pending Reports" value={
+  labs.filter(
+    (lab) =>
+      lab.testStatus === "Pending" ||
+      lab.testStatus === "In Progress"
+  ).length
+} change="Lab updates waiting" icon="🧪" tone="purple" />
       </div>
 
       <div className="grid gap-6 xl:grid-cols-2">
@@ -66,7 +80,9 @@ export default function DoctorPortal() {
 <p className="font-medium">
   {item.patient?.fullName || "Unknown Patient"}
 </p>
-                    <p className="text-sm text-slate-500 dark:text-slate-400">{item.time || item.date} • {item.type || 'Consultation'}</p>
+<p className="text-sm text-slate-500 dark:text-slate-400">
+  {new Date(item.appointmentDate).toLocaleDateString()} • {item.type}
+</p>
                   </div>
                   <StatusBadge status={item.status || 'Scheduled'} />
                 </div>
@@ -83,7 +99,7 @@ export default function DoctorPortal() {
                   <div>
 <p className="font-medium">
 {item.patient?.fullName || item.patient?.name || "Unknown Patient"}</p>
-                    <p className="text-sm text-slate-500 dark:text-slate-400">{item.appointmentTime || item.time} • {item.type || 'Consultation'}</p>
+                    <p className="text-sm text-slate-500 dark:text-slate-400">{new Date(item.appointmentDate).toLocaleDateString()} • {item.type || 'Consultation'}</p>
                   </div>
                   <StatusBadge status={item.status || 'Scheduled'} />
                 </div>
@@ -100,31 +116,72 @@ export default function DoctorPortal() {
               {patientList.map((patient) => (
                 <div key={patient.id || patient._id} className="rounded-2xl border border-slate-200 p-3 dark:border-slate-800">
                   <div className="flex items-center justify-between">
-                    <p className="font-medium">
-  {patient.fullName || patient.name || "—"}
-</p>
-                    <StatusBadge status={patient.status || 'Stable'} />
-                  </div>
-                  <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{patient.condition || '—'}</p>
+  <div>
+    <p className="font-semibold">
+      {patient.fullName}
+    </p>
+
+    <p className="text-xs text-slate-400">
+      Age: {patient.age}
+    </p>
+
+    <p className="text-xs text-slate-400">
+      Gender: {patient.gender}
+    </p>
+
+    <p className="text-xs text-slate-400">
+      Blood Group: {patient.bloodGroup || "--"}
+    </p>
+
+    <p className="text-xs text-slate-400">
+      Phone: {patient.phoneNumber}
+    </p>
+  </div>
+
+  <StatusBadge status={patient.status} />
+</div>
                 </div>
               ))}
             </div>
           )}
         </SectionCard>
 
-        <SectionCard title="Create Prescription" subtitle="Document medication recommendations">
-          <div className="space-y-3 rounded-2xl border border-dashed border-slate-300 p-4 dark:border-slate-700">
-            <div className="rounded-2xl bg-slate-50 p-3 text-sm dark:bg-slate-800">
-              <p className="font-medium">Patient</p>
-              <p className="text-slate-500 dark:text-slate-400">Select a patient from the list to draft a prescription.</p>
-            </div>
-            <div className="rounded-2xl bg-slate-50 p-3 text-sm dark:bg-slate-800">
-              <p className="font-medium">Medication Notes</p>
-              <p className="text-slate-500 dark:text-slate-400">Prescription form UI is ready for API integration.</p>
-            </div>
-            <button className="rounded-2xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white">Create Prescription</button>
-          </div>
-        </SectionCard>
+      <SectionCard
+  title="Recent Prescriptions"
+  subtitle="Latest prescriptions"
+>
+  {prescriptionsLoading ? (
+    <SkeletonBlock className="h-20" />
+  ) : prescriptionsError ? (
+    <p className="text-red-500">{prescriptionsError}</p>
+  ) : prescriptions.length === 0 ? (
+    <p className="text-slate-500">No prescriptions found.</p>
+  ) : (
+    <div className="space-y-3">
+      {prescriptions.slice(0, 5).map((item) => (
+        <div
+          key={item._id}
+          className="rounded-xl border border-slate-200 p-3 dark:border-slate-700"
+        >
+          <p className="font-semibold">
+            {item.patient?.fullName || "Unknown Patient"}
+          </p>
+
+          <p className="text-sm text-slate-500">
+            Diagnosis: {item.diagnosis}
+          </p>
+
+          <p className="text-sm text-blue-600">
+            Medicines:{" "}
+            {item.medicines
+              ?.map((med) => med.medicineName)
+              .join(", ")}
+          </p>
+        </div>
+      ))}
+    </div>
+  )}
+</SectionCard>
 
         <SectionCard title="Laboratory & Billing" subtitle="Reports and payment status">
           {labsLoading || billsLoading ? <div className="space-y-3">{[...Array(2)].map((_, index) => <SkeletonBlock key={index} className="h-12" />)}</div> : (
@@ -142,18 +199,8 @@ export default function DoctorPortal() {
         </SectionCard>
       </div>
 
-      <SectionCard title="Doctor Profile" subtitle="Profile management and availability">
-        <div className="grid gap-4 md:grid-cols-2">
-          <div className="rounded-2xl border border-slate-200 p-4 dark:border-slate-800">
-            <p className="text-sm text-slate-500 dark:text-slate-400">Specialty</p>
-            <p className="mt-1 font-semibold">Cardiology</p>
-          </div>
-          <div className="rounded-2xl border border-slate-200 p-4 dark:border-slate-800">
-            <p className="text-sm text-slate-500 dark:text-slate-400">Availability</p>
-            <p className="mt-1 font-semibold">Morning Shift</p>
-          </div>
-        </div>
-      </SectionCard>
+     
+     
     </div>
   );
 }
