@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import api from "../services/api";
 import { PrimaryButton, SecondaryButton } from "./Buttons";
+import { toast } from "react-toastify";
 
 const initialForm = {
   patient: "",
@@ -85,14 +86,14 @@ export default function AddAppointmentModal({
           form
         );
 
-        alert("Appointment updated successfully");
+        toast.success("Appointment updated successfully");
       } else {
         await api.post(
           "/appointments",
           form
         );
 
-        alert("Appointment created successfully");
+        toast.success("Appointment created successfully");
       }
 
       setForm(initialForm);
@@ -103,10 +104,12 @@ export default function AddAppointmentModal({
 
       onClose();
     } catch (err) {
-      setError(
-        err.response?.data?.message ||
-          "Unable to save appointment"
-      );
+     const message =
+  err.response?.data?.message ||
+  "Unable to save appointment";
+
+setError(message);
+toast.error(message);
     } finally {
       setLoading(false);
     }

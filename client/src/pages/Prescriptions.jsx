@@ -6,10 +6,13 @@ import Loader from "../components/Loader";
 import AddPrescriptionModal from "../components/AddPrescriptionModal";
 import { PrimaryButton } from "../components/Buttons";
 import api from "../services/api";
+import { toast } from "react-toastify";
 
 export default function Prescriptions() {
 
   const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("All");
+const [viewPrescription, setViewPrescription] = useState(null);
   const [refresh, setRefresh] = useState(false);
 
   const [isOpen, setIsOpen] = useState(false);
@@ -21,13 +24,23 @@ export default function Prescriptions() {
       refreshKey: refresh,
     }
   );
+const filteredData = data.filter((prescription) => {
 
-  const filteredData = data.filter((prescription) =>
-    prescription.patient?.fullName
-      ?.toLowerCase()
-      .includes(search.toLowerCase())
-  );
+  const value = search.toLowerCase();
 
+  const matchesSearch =
+    prescription.prescriptionId?.toLowerCase().includes(value) ||
+    prescription.patient?.fullName?.toLowerCase().includes(value) ||
+    prescription.doctor?.fullName?.toLowerCase().includes(value) ||
+    prescription.diagnosis?.toLowerCase().includes(value);
+
+  const matchesStatus =
+    statusFilter === "All" ||
+    prescription.status === statusFilter;
+
+  return matchesSearch && matchesStatus;
+
+});
   return (
     <div className="space-y-6">
 
@@ -79,8 +92,7 @@ export default function Prescriptions() {
 
       </div>
             {/* Search */}
-      <div className="flex justify-between items-center">
-
+<div className="mb-4 flex items-center justify-between">
         <input
           type="text"
           placeholder="Search Patient..."
@@ -88,7 +100,15 @@ export default function Prescriptions() {
           onChange={(e) => setSearch(e.target.value)}
           className="w-80 rounded-lg border border-gray-300 px-4 py-2 text-black"
         />
-
+<select
+  value={statusFilter}
+  onChange={(e) => setStatusFilter(e.target.value)}
+  className="rounded-lg border border-gray-300 px-4 py-2 text-black"
+>
+  <option value="All">All Status</option>
+  <option value="Active">Active</option>
+  <option value="Completed">Completed</option>
+</select>
       </div>
 
       {/* Prescription Table */}
@@ -136,7 +156,13 @@ export default function Prescriptions() {
               </span>,
 
               <div className="flex gap-2">
-                                <button
+                <button
+  className="rounded bg-green-600 px-3 py-1 text-white hover:bg-green-700"
+  onClick={() => setViewPrescription(prescription)}
+>
+  View
+</button>
+  <button
                   className="rounded bg-blue-600 px-3 py-1 text-white hover:bg-blue-700"
                   onClick={() => {
                     setSelectedPrescription(prescription);
@@ -163,12 +189,14 @@ export default function Prescriptions() {
                         `/prescriptions/${prescription._id}`
                       );
 
-                      setRefresh(!refresh);
-
+toast.success("Prescription deleted successfully");
+setRefresh(!refresh);
                     } catch (err) {
 
-                      alert("Unable to delete prescription");
-
+toast.error(
+  err.response?.data?.message ||
+  "Unable to delete prescription"
+);
                     }
 
                   }}
@@ -198,7 +226,43 @@ export default function Prescriptions() {
           setSelectedPrescription(null);
         }}
       />
+{viewPrescription && (
+  <div className="fixed inset-0 flex items-center justify-center bg-black/50">
 
+    <div className="w-[500px] rounded-xl bg-slate-900 p-6">
+
+      <h2 className="mb-4 text-2xl font-bold">
+        Prescription Details
+      </h2>
+
+      <p><b>ID:</b> {viewPrescription.prescriptionId}</p>
+
+      <p><b>Patient:</b> {viewPrescription.patient?.fullName}</p>
+
+      <p><b>Doctor:</b> {viewPrescription.doctor?.fullName}</p>
+
+      <p><b>Diagnosis:</b> {viewPrescription.diagnosis}</p>
+
+      <p>
+        <b>Medicines:</b>{" "}
+        {viewPrescription.medicines
+          ?.map((m) => m.medicineName)
+          .join(", ")}
+      </p>
+
+      <p><b>Status:</b> {viewPrescription.status}</p>
+
+      <button
+        onClick={() => setViewPrescription(null)}
+        className="mt-5 rounded bg-blue-600 px-4 py-2 text-white"
+      >
+        Close
+      </button>
+
+    </div>
+
+  </div>
+)}
     </div>
   );
 }

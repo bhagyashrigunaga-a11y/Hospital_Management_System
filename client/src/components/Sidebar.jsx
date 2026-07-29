@@ -13,7 +13,6 @@ const links = [
   { label: 'Inventory', to: '/inventory' },
   { label: 'Profile', to: '/profile' },
   { label: 'Settings', to: '/settings' },
-  { label: 'Doctor Dashboard', to: '/doctor-dashboard' },
 ];
 
 export default function Sidebar() {

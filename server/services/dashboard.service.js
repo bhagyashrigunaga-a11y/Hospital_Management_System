@@ -4,6 +4,7 @@ import Appointment from "../models/appointment.model.js";
 import Bill from "../models/bill.model.js";
 import Medicine from "../models/medicine.model.js";
 import LaboratoryTest from "../models/laboratory.model.js";
+import Inventory from "../models/inventory.model.js";
 
 export async function getDashboard() {
   const totalDoctors = await Doctor.countDocuments();
@@ -17,11 +18,35 @@ const totalLaboratoryTests =
   await LaboratoryTest.countDocuments();
 
 const bills = await Bill.find();
+  const today = new Date();
+today.setHours(0, 0, 0, 0);
 
 const totalRevenue = bills.reduce(
   (sum, bill) => sum + (bill.totalAmount || 0),
   0
 );
+
+const pendingBills = await Bill.countDocuments({
+  paymentStatus: "Pending",
+});
+
+const lowStockMedicines = await Medicine.countDocuments({
+  stockQuantity: { $lte: 100, $gt: 0 },
+});
+
+const todayAppointments = await Appointment.countDocuments({
+  appointmentDate: {
+    $gte: today,
+  },
+});
+
+const outOfStockMedicines = await Medicine.countDocuments({
+  stockQuantity: 0,
+});
+
+const lowStockInventory = await Inventory.countDocuments({
+  quantity: { $lte: 20, $gt: 0 },
+});
 
 const recentAppointments = await Appointment.find()
   .populate("patient", "fullName")
@@ -29,8 +54,6 @@ const recentAppointments = await Appointment.find()
   .sort({ createdAt: -1 })
   .limit(5);
 
-  const today = new Date();
-today.setHours(0, 0, 0, 0);
 
 const upcomingAppointments = await Appointment.find({
   appointmentDate: { $gte: today },
@@ -74,5 +97,10 @@ return {
   upcomingAppointments,
   appointmentStatus,
   billStatus,
+  pendingBills,
+lowStockMedicines,
+todayAppointments,
+outOfStockMedicines,
+lowStockInventory,
 };
 }

@@ -6,6 +6,7 @@ import { PrimaryButton } from "../components/Buttons";
 import { useApiData } from "../hooks/useApiData";
 import Loader from "../components/Loader";
 import AddDoctorModal from "../components/AddDoctorModal";
+import { toast } from "react-toastify";
 
 export default function Doctors() {
   const [isOpen, setIsOpen] = useState(false);
@@ -22,15 +23,18 @@ export default function Doctors() {
   async function deleteDoctor(id) {
     if (!window.confirm("Delete this doctor?")) return;
 
-    try {
-      await api.delete(`/doctors/${id}`);
+try {
+  await api.delete(`/doctors/${id}`);
 
-      alert("Doctor deleted successfully");
+  toast.success("Doctor deleted successfully");
 
-      setRefresh(!refresh);
-    } catch (err) {
-      alert(err.response?.data?.message || "Delete failed");
-    }
+  setRefresh(!refresh);
+} catch (err) {
+  toast.error(
+    err.response?.data?.message ||
+    "Unable to delete doctor"
+  );
+}
   }
 
   return (

@@ -12,6 +12,8 @@ export default function Inventory() {
   const [isOpen, setIsOpen] = useState(false);
   const [selectedItem, setSelectedItem] = useState(null);
   const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("All");
+  const [viewItem, setViewItem] = useState(null);
 
   const { data, loading, error } = useApiData("/inventory", {
     refreshKey,
@@ -29,15 +31,28 @@ export default function Inventory() {
     }
   }
 
-  const filteredItems = (data || []).filter((item) => {
+const filteredItems = (data || []).filter((item) => {
   const keyword = search.toLowerCase();
 
-  return (
+  const matchesSearch =
     item.itemName?.toLowerCase().includes(keyword) ||
     item.itemId?.toLowerCase().includes(keyword) ||
-    item.category?.toLowerCase().includes(keyword)
-  );
+    item.category?.toLowerCase().includes(keyword);
+
+  const currentStatus =
+    item.quantity === 0
+      ? "Out of Stock"
+      : item.quantity <= 20
+      ? "Low Stock"
+      : "Available";
+
+  const matchesStatus =
+    statusFilter === "All" ||
+    currentStatus === statusFilter;
+
+  return matchesSearch && matchesStatus;
 });
+
 
   const totalItems = filteredItems.length;
 
@@ -101,6 +116,19 @@ const outOfStockItems = filteredItems.filter(
     className="w-full rounded-lg border border-slate-600 bg-slate-800 px-4 py-2 text-white placeholder:text-slate-400"
   />
 </div>
+
+<div className="mb-4">
+  <select
+    value={statusFilter}
+    onChange={(e) => setStatusFilter(e.target.value)}
+    className="rounded-lg border border-slate-600 bg-slate-800 px-3 py-2 text-white"
+  >
+    <option value="All">All Status</option>
+    <option value="Available">Available</option>
+    <option value="Low Stock">Low Stock</option>
+    <option value="Out of Stock">Out of Stock</option>
+  </select>
+</div>
         {loading ? (
           <Loader />
         ) : error ? (
@@ -139,6 +167,12 @@ const outOfStockItems = filteredItems.filter(
 </div>,
               <div className="flex gap-2" key={item._id}>
                 <button
+  className="rounded bg-green-600 px-2 py-1 text-white"
+  onClick={() => setViewItem(item)}
+>
+  View
+</button>
+                <button
                   className="rounded bg-blue-600 px-2 py-1 text-white"
                   onClick={() => {
                     setSelectedItem(item);
@@ -171,6 +205,45 @@ const outOfStockItems = filteredItems.filter(
           setRefreshKey((prev) => prev + 1);
         }}
       />
+      {viewItem && (
+  <div className="fixed inset-0 flex items-center justify-center bg-black/50">
+
+    <div className="w-[500px] rounded-xl bg-slate-900 p-6">
+
+      <h2 className="mb-4 text-2xl font-bold">
+        Inventory Details
+      </h2>
+
+      <p><b>ID:</b> {viewItem.itemId}</p>
+
+      <p><b>Name:</b> {viewItem.itemName}</p>
+
+      <p><b>Category:</b> {viewItem.category}</p>
+
+      <p><b>Quantity:</b> {viewItem.quantity}</p>
+
+      <p><b>Location:</b> {viewItem.location}</p>
+
+      <p>
+        <b>Status:</b>{" "}
+        {viewItem.quantity === 0
+          ? "Out of Stock"
+          : viewItem.quantity <= 20
+          ? "Low Stock"
+          : "Available"}
+      </p>
+
+      <button
+        onClick={() => setViewItem(null)}
+        className="mt-5 rounded bg-blue-600 px-4 py-2 text-white"
+      >
+        Close
+      </button>
+
+    </div>
+
+  </div>
+)}
     </div>
   );
 }

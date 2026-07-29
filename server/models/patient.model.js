@@ -25,9 +25,16 @@ const patientSchema = new Schema(
 
 patientSchema.pre('save', async function generatePatientId(next) {
   if (!this.isNew || this.patientId) return next();
+const lastPatient = await this.constructor.findOne().sort({ patientId: -1 });
 
-  const count = await this.constructor.countDocuments();
-  this.patientId = `PAT-${String(count + 1).padStart(6, '0')}`;
+let nextNumber = 1;
+
+if (lastPatient?.patientId) {
+  nextNumber =
+    parseInt(lastPatient.patientId.replace("PAT-", ""), 10) + 1;
+}
+
+this.patientId = `PAT-${String(nextNumber).padStart(6, "0")}`;
   next();
 });
 

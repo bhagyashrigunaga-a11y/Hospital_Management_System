@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import api from "../services/api";
 import { PrimaryButton, SecondaryButton } from "./Buttons";
+import { toast } from "react-toastify";
 
 const initialForm = {
   patient: "",
@@ -90,7 +91,7 @@ export default function AddlaboratoryTestModal({
   form
 );
 
-        alert("laboratoryTest updated successfully");
+        toast.success("Laboratory Test updated successfully");
       } else {
 await api.post("/laboratory", form);
 
@@ -105,10 +106,13 @@ await api.post("/laboratory", form);
 
       onClose();
     } catch (err) {
-      setError(
-        err.response?.data?.message ||
-          "Unable to save laboratoryTest"
-      );
+      const message =
+  err.response?.data?.message ||
+  "Unable to save laboratory test";
+
+setError(message);
+toast.error(message);
+
     } finally {
       setLoading(false);
     }
@@ -120,8 +124,10 @@ await api.post("/laboratory", form);
       <div className="mx-auto my-10 w-full max-w-6xl rounded-2xl border border-slate-700 bg-slate-900 p-8 text-white shadow-2xl max-h-[90vh] overflow-y-auto">
 
         <h2 className="mb-6 text-3xl font-bold">
-          {laboratoryTest ? "Edit laboratoryTest" : "Add laboratoryTest"}
-        </h2>
+{laboratoryTest
+  ? "Edit Laboratory Test"
+  : "Add Laboratory Test"}
+          </h2>
 
         {error && (
           <div className="mb-5 rounded-lg border border-red-500 bg-red-900/30 p-3">

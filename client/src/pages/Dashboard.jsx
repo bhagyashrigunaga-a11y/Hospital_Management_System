@@ -11,6 +11,14 @@ import {
 
 import { Bar, Pie } from "react-chartjs-2";
 import { StatCard, PanelCard } from '../components/Cards';
+import {
+  UserPlus,
+  CalendarPlus,
+  Receipt,
+  Pill,
+} from "lucide-react";
+
+import { useNavigate } from "react-router-dom";
 import { DataTable } from '../components/Tables';
 import { useApiData } from "../hooks/useApiData";
 
@@ -25,6 +33,17 @@ ChartJS.register(
 
 export default function Dashboard() {
   const { data, loading, error } = useApiData("/dashboard");
+  const navigate = useNavigate();
+  const currentHour = new Date().getHours();
+
+const greeting =
+  currentHour < 12
+    ? "Good Morning"
+    : currentHour < 17
+    ? "Good Afternoon"
+    : currentHour < 21
+    ? "Good Evening"
+    : "Good Night";
   const appointmentChartData = {
   labels: (data?.appointmentStatus || []).map((item) => item._id),
   datasets: [
@@ -58,8 +77,34 @@ const billChartData = {
     },
   ],
 };
+
   return (
     <div className="space-y-6">
+      <PanelCard>
+  <div className="flex items-center justify-between">
+
+    <div>
+      <h2 className="text-3xl font-bold">
+        👋 {greeting}
+      </h2>
+
+      <p className="mt-2 text-slate-500 dark:text-slate-400">
+        Welcome to Hospital Management System Dashboard
+      </p>
+    </div>
+
+    <div className="text-right">
+      <p className="text-sm text-slate-500">
+        Today
+      </p>
+
+      <h3 className="text-xl font-semibold">
+        {new Date().toLocaleDateString()}
+      </h3>
+    </div>
+
+  </div>
+</PanelCard>
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <StatCard
   title="Doctors"
@@ -166,7 +211,47 @@ const billChartData = {
   </PanelCard>
 
 </div>
+
+
+<PanelCard title="Quick Actions">
+  <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+
+    <button
+      onClick={() => navigate("/patients")}
+      className="rounded-xl bg-blue-600 p-5 text-white hover:bg-blue-700"
+    >
+      <UserPlus className="mx-auto mb-2" size={28} />
+      <p className="font-semibold">Add Patient</p>
+    </button>
+
+    <button
+      onClick={() => navigate("/appointments")}
+      className="rounded-xl bg-green-600 p-5 text-white hover:bg-green-700"
+    >
+      <CalendarPlus className="mx-auto mb-2" size={28} />
+      <p className="font-semibold">Book Appointment</p>
+    </button>
+
+    <button
+      onClick={() => navigate("/billing")}
+      className="rounded-xl bg-yellow-600 p-5 text-white hover:bg-yellow-700"
+    >
+      <Receipt className="mx-auto mb-2" size={28} />
+      <p className="font-semibold">Generate Bill</p>
+    </button>
+
+    <button
+      onClick={() => navigate("/prescriptions")}
+      className="rounded-xl bg-purple-600 p-5 text-white hover:bg-purple-700"
+    >
+      <Pill className="mx-auto mb-2" size={28} />
+      <p className="font-semibold">Add Prescription</p>
+    </button>
+
+  </div>
+</PanelCard>
       <PanelCard title="Recent Appointments">
+       
      <DataTable
   headers={["Patient", "Doctor", "Time", "Status"]}
 rows={(data?.recentAppointments || []).map((appointment) => [

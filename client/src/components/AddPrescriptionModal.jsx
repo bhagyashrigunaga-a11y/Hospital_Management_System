@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import api from "../services/api";
 import { PrimaryButton, SecondaryButton } from "./Buttons";
+import { toast } from "react-toastify";
 
 const initialForm = {
   patient: "",
@@ -135,11 +136,11 @@ export default function AddPrescriptionModal({
           form
         );
 
-        alert("Prescription updated successfully");
+        toast.success("Prescription updated successfully");
       } else {
         await api.post("/prescriptions", form);
 
-        alert("Prescription created successfully");
+        toast.success("Prescription created successfully");
       }
 
       setForm(initialForm);
@@ -150,10 +151,13 @@ export default function AddPrescriptionModal({
 
       onClose();
     } catch (err) {
-      setError(
-        err.response?.data?.message ||
-          "Unable to save prescription"
-      );
+      const message =
+  err.response?.data?.message ||
+  "Unable to save prescription";
+
+setError(message);
+toast.error(message);
+
     } finally {
       setLoading(false);
     }

@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import api from "../services/api";
 import { PrimaryButton, SecondaryButton } from "./Buttons";
-
+import { toast } from "react-toastify";
 const initialForm = {
   fullName: "",
   age: "",
@@ -113,14 +113,14 @@ export default function AddPatientModal({
           patientData
         );
 
-        alert("Patient updated successfully");
+        toast.success("Patient updated successfully");
       } else {
         await api.post(
           "/patients",
           patientData
         );
 
-        alert("Patient added successfully");
+        toast.success("Patient added successfully");
       }
 
       setForm(initialForm);
@@ -131,10 +131,12 @@ export default function AddPatientModal({
 
       onClose();
     } catch (err) {
-      setError(
-        err.response?.data?.message ||
-          "Unable to save patient"
-      );
+     const message =
+  err.response?.data?.message ||
+  "Unable to save patient";
+
+setError(message);
+toast.error(message);
     } finally {
       setLoading(false);
     }

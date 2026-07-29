@@ -13,6 +13,7 @@ export default function Billing() {
   const [refresh, setRefresh] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const [selectedBill, setSelectedBill] = useState(null);
+  const [viewBill, setViewBill] = useState(null);
 
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
@@ -141,20 +142,20 @@ doc.text(
       </div>
 
       {/* Search & Filter */}
-      <div className="flex flex-col gap-4 rounded-xl bg-white p-4 shadow md:flex-row md:items-center md:justify-between">
+      <div className="flex flex-col gap-4 rounded-xl border border-slate-700 bg-slate-900 p-4 md:flex-row md:items-center md:justify-between">
 
         <input
           type="text"
           placeholder="Search Patient..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="w-full rounded-lg border border-gray-300 px-4 py-2 text-black md:w-80"
+className="w-full rounded-lg border border-slate-700 bg-slate-800 px-4 py-2 text-white placeholder:text-slate-400 md:w-80"
         />
 
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="rounded-lg border border-gray-300 px-4 py-2 text-black md:w-56"
+className="rounded-lg border border-slate-700 bg-slate-800 px-4 py-2 text-white md:w-56"
         >
           <option value="All">All Status</option>
           <option value="Paid">Paid</option>
@@ -208,6 +209,13 @@ doc.text(
               <div className="flex gap-2">
 
                 <button
+  className="rounded-lg bg-green-600 px-3 py-1 text-white hover:bg-green-700"
+  onClick={() => setViewBill(bill)}
+>
+  View
+</button>
+
+                <button
                   className="rounded-lg bg-blue-600 px-3 py-1 text-white hover:bg-blue-700"
                   onClick={() => {
                     setSelectedBill(bill);
@@ -257,6 +265,43 @@ toast.success("Bill deleted successfully");
           setSelectedBill(null);
         }}
       />
+      {viewBill && (
+  <div className="fixed inset-0 flex items-center justify-center bg-black/50">
+
+    <div className="w-[650px] rounded-xl bg-slate-900 p-6">
+
+      <h2 className="mb-4 text-2xl font-bold">
+        Bill Details
+      </h2>
+
+      <p><b>Invoice:</b> {viewBill.invoiceNumber}</p>
+
+      <p><b>Patient:</b> {viewBill.patient?.fullName}</p>
+
+      <p><b>Doctor:</b> {viewBill.doctor?.fullName}</p>
+
+      <p><b>Amount:</b> ₹{viewBill.totalAmount}</p>
+
+      <p><b>Status:</b> {viewBill.paymentStatus}</p>
+
+      <p><b>Payment Method:</b> {viewBill.paymentMethod}</p>
+
+      <p>
+        <b>Date:</b>{" "}
+        {new Date(viewBill.createdAt).toLocaleDateString()}
+      </p>
+
+      <button
+        onClick={() => setViewBill(null)}
+        className="mt-5 rounded bg-blue-600 px-4 py-2 text-white"
+      >
+        Close
+      </button>
+
+    </div>
+
+  </div>
+)}
 
     </div>
   );

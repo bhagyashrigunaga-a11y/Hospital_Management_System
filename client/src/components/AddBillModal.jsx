@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import api from "../services/api";
 import { PrimaryButton, SecondaryButton } from "./Buttons";
+import { toast } from "react-toastify";
 
 const initialForm = {
   patient: "",
@@ -88,10 +89,10 @@ export default function AddBillModal({
 
       if (bill) {
         await api.put(`/bills/${bill._id}`, form);
-        alert("Bill updated successfully");
+        toast.success("Bill updated successfully");
       } else {
         await api.post("/bills", form);
-        alert("Bill created successfully");
+        toast.success("Bill created successfully");
       }
 
       setForm(initialForm);
@@ -102,10 +103,13 @@ export default function AddBillModal({
 
       onClose();
     } catch (err) {
-      setError(
-        err.response?.data?.message ||
-        "Unable to save bill"
-      );
+      const message =
+  err.response?.data?.message ||
+  "Unable to save bill";
+
+setError(message);
+toast.error(message);
+
     } finally {
       setLoading(false);
     }
