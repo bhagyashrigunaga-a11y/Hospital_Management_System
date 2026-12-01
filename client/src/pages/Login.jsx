@@ -36,10 +36,10 @@ export default function Login() {
           <p className="text-sm font-semibold uppercase tracking-[0.3em] text-blue-100">HospitalOS</p>
           <h2 className="mt-4 text-3xl font-semibold">Welcome back to your care command center.</h2>
           <p className="mt-4 max-w-md text-sm text-blue-100">Manage patients, appointments, billing, and clinical workflows from one polished workspace.</p>
-          <div className="mt-8 rounded-2xl border border-white/20 bg-white/10 p-4 backdrop-blur">
+          {/* <div className="mt-8 rounded-2xl border border-white/20 bg-white/10 p-4 backdrop-blur">
             <p className="text-sm font-medium">Demo access</p>
             <p className="mt-2 text-sm text-blue-100">Use any email to enter the UI. No backend connection yet.</p>
-          </div>
+          </div> */}
         </div>
         <div className="p-8 sm:p-10">
           <h3 className="text-2xl font-semibold">Sign in</h3>
